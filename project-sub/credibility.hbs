@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NewsBites — AI Credibility Checker</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg:      #050810;
+  --bg2:     #0a0e1a;
+  --surface: rgba(255,255,255,0.04);
+  --border:  rgba(255,255,255,0.08);
+  --red:     #ef4444;
+  --green:   #10b981;
+  --blue:    #6366f1;
+  --text:    #f1f5f9;
+  --text-2:  #94a3b8;
+  --text-3:  #475569;
+  --radius:  14px;
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+
+.bg-orbs {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+}
+.orb {
+  position: absolute; border-radius: 50%;
+  filter: blur(80px); opacity: 0.08;
+  animation: floatOrb 12s ease-in-out infinite alternate;
+}
+.orb-1 { width:600px; height:600px; background:#ef4444; top:-200px; left:-100px; animation-delay:0s; }
+.orb-2 { width:500px; height:500px; background:#6366f1; bottom:-150px; right:-100px; animation-delay:-4s; }
+.orb-3 { width:300px; height:300px; background:#10b981; top:40%; left:40%; animation-delay:-8s; }
+
+@keyframes floatOrb {
+  from { transform: translate(0,0) scale(1); }
+  to   { transform: translate(40px,30px) scale(1.1); }
+}
+
+.navbar {
+  height: 64px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 40px;
+  background: rgba(5,8,16,0.8);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 100;
+}
+.logo {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px; font-weight: 700; color: var(--text);
+  display: flex; align-items: center; gap: 10px;
+}
+.logo-dot { width:8px; height:8px; border-radius:50%; background:var(--red); animation: pulse-dot 2s ease-in-out infinite; }
+@keyframes pulse-dot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.7)} }
+.nav-links { display:flex; align-items:center; gap:4px; }
+.nav-links a {
+  font-size:13px; font-weight:500; color:var(--text-2);
+  text-decoration:none; padding:7px 14px; border-radius:8px;
+  transition:color 0.2s, background 0.2s;
+}
+.nav-links a:hover { color:var(--text); background:var(--surface); }
+.nav-links a.active { background:rgba(239,68,68,0.15); color:#fca5a5; border:1px solid rgba(239,68,68,0.2); }
+.nav-links a.logout { color:var(--text-3); font-size:12px; }
+
+.page {
+  position: relative; z-index: 1;
+  max-width: 760px; margin: 0 auto;
+  padding: 60px 24px 80px;
+}
+
+.page-header { text-align: center; margin-bottom: 48px; }
+
+.page-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(99,102,241,0.1); border: 1px solid rgba(99,102,241,0.2);
+  border-radius: 99px; padding: 5px 14px;
+  font-size: 11px; font-weight: 600; color: #a5b4fc;
+  letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 16px;
+}
+
+.page-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 52px; font-weight: 700;
+  letter-spacing: -1.5px; line-height: 1.05;
+  background: linear-gradient(135deg, #f1f5f9, #94a3b8);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 12px;
+}
+
+.page-sub { font-size: 16px; color: var(--text-2); max-width: 480px; margin: 0 auto; line-height: 1.6; }
+
+.checker-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  backdrop-filter: blur(20px);
+  overflow: hidden;
+}
+.checker-top { padding: 28px 28px 0; }
+
+.input-label {
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 1.2px; text-transform: uppercase;
+  color: var(--text-3); margin-bottom: 10px; display: block;
+}
+
+textarea#newsInput {
+  width: 100%; height: 140px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px 16px;
+  color: var(--text);
+  font-family: 'Outfit', sans-serif; font-size: 14px; line-height: 1.6;
+  outline: none; resize: none;
+  transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+}
+textarea#newsInput::placeholder { color: var(--text-3); }
+textarea#newsInput:focus {
+  border-color: rgba(99,102,241,0.5);
+  background: rgba(255,255,255,0.05);
+  box-shadow: 0 0 0 3px rgba(99,102,241,0.08);
+}
+
+.char-count { font-size: 11px; color: var(--text-3); text-align: right; margin-top: 6px; }
+.action-strip {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px; padding: 16px 28px 24px;
+  border-top: 1px solid var(--border); margin-top: 16px;
+}
+.action-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 16px 12px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+  transition: all 0.2s cubic-bezier(0.16,1,0.3,1);
+  position: relative; overflow: hidden;
+}
+.action-btn::before {
+  content: ''; position: absolute; inset: 0;
+  background: var(--hover-bg, rgba(255,255,255,0));
+  transition: background 0.15s;
+}
+.action-btn:hover::before { background: var(--hover-bg); }
+.action-btn:hover { transform: translateY(-2px); border-color: var(--hover-border); }
+.action-btn:active { transform: scale(0.98); }
+.action-btn.check   { --hover-bg: rgba(239,68,68,0.06);  --hover-border: rgba(239,68,68,0.3); }
+.action-btn.summary { --hover-bg: rgba(99,102,241,0.06); --hover-border: rgba(99,102,241,0.3); }
+.action-btn.explain { --hover-bg: rgba(16,185,129,0.06); --hover-border: rgba(16,185,129,0.3); }
+.action-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; position: relative; z-index: 1;
+}
+.action-btn.check   .action-icon { background: rgba(239,68,68,0.15); }
+.action-btn.summary .action-icon { background: rgba(99,102,241,0.15); }
+.action-btn.explain .action-icon { background: rgba(16,185,129,0.15); }
+
+.action-label {
+  font-size: 12px; font-weight: 600; position: relative; z-index: 1;
+  letter-spacing: 0.2px;
+}
+.action-btn.check   .action-label { color: #fca5a5; }
+.action-btn.summary .action-label { color: #a5b4fc; }
+.action-btn.explain .action-label { color: #34d399; }
+
+.action-sub {
+  font-size: 11px; color: var(--text-3);
+  position: relative; z-index: 1; text-align: center;
+}
+
+
+.result-panel {
+  margin-top: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  animation: slideIn 0.35s cubic-bezier(0.16,1,0.3,1);
+}
+@keyframes slideIn {
+  from { opacity:0; transform:translateY(12px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+.result-header {
+  padding: 16px 20px;
+  display: flex; align-items: center; gap: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.result-icon {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+.result-title { font-size: 13px; font-weight: 600; color: var(--text-2); }
+.result-verdict {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px; font-weight: 700;
+}
+
+.result-body { padding: 18px 20px; font-size: 14px; color: var(--text-2); line-height: 1.7; }
+
+
+.result-panel.real .result-icon { background: rgba(16,185,129,0.15); }
+.result-panel.real .result-verdict { color: var(--green); }
+.result-panel.real .result-header { border-color: rgba(16,185,129,0.15); background: rgba(16,185,129,0.04); }
+
+.result-panel.fake .result-icon { background: rgba(239,68,68,0.15); }
+.result-panel.fake .result-verdict { color: var(--red); }
+.result-panel.fake .result-header { border-color: rgba(239,68,68,0.15); background: rgba(239,68,68,0.04); }
+
+.result-panel.summary-panel .result-icon { background: rgba(99,102,241,0.15); }
+.result-panel.summary-panel .result-verdict { color: #a5b4fc; }
+.result-panel.summary-panel .result-header { border-color: rgba(99,102,241,0.15); background: rgba(99,102,241,0.04); }
+
+.result-panel.explain-panel .result-icon { background: rgba(16,185,129,0.15); }
+.result-panel.explain-panel .result-verdict { color: #34d399; }
+.result-panel.explain-panel .result-header { border-color: rgba(16,185,129,0.15); background: rgba(16,185,129,0.04); }
+
+.loading-ring {
+  width: 36px; height: 36px;
+  border: 2px solid rgba(255,255,255,0.08);
+  border-top-color: var(--blue);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loading-state-inline {
+  display: flex; align-items: center; gap: 14px;
+  padding: 20px;
+  font-size: 14px; color: var(--text-2);
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg-orbs">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="logo">
+    <span class="logo-dot"></span>
+    NewsBites
+  </div>
+  <div class="nav-links">
+    <a href="/news">Feed</a>
+    <a href="/saved">Saved</a>
+    <a href="/credibility" class="active">AI Checker</a>
+    <a href="/logout" class="logout">Sign out</a>
+  </div>
+</nav>
+
+<!-- PAGE -->
+<div class="page">
+  <div class="page-header">
+    <div class="page-badge">🧠 AI Powered</div>
+    <div class="page-title">Credibility<br><em style="font-style:italic;">Checker</em></div>
+    <p class="page-sub">Paste any news article or headline and let our AI analyse it for credibility, bias, and accuracy.</p>
+  </div>
+
+  <div class="checker-card">
+    <div class="checker-top">
+      <label class="input-label" for="newsInput">Paste news article or headline</label>
+      <textarea id="newsInput" placeholder="e.g. Scientists discover new cure for cancer using ancient herb found only in the Amazon…"></textarea>
+      <div class="char-count"><span id="charCount">0</span> characters</div>
+    </div>
+
+    <div class="action-strip">
+      <button class="action-btn check" onclick="checkNews()">
+        <div class="action-icon">🔍</div>
+        <div class="action-label">Fact Check</div>
+        <div class="action-sub">Real or fake?</div>
+      </button>
+      <button class="action-btn summary" onclick="summarizeNews()">
+        <div class="action-icon">📝</div>
+        <div class="action-label">Summarise</div>
+        <div class="action-sub">Key points</div>
+      </button>
+      <button class="action-btn explain" onclick="explainNews()">
+        <div class="action-icon">💡</div>
+        <div class="action-label">Explain</div>
+        <div class="action-sub">Break it down</div>
+      </button>
+    </div>
+  </div>
+
+  <div id="result" style="display:none;"></div>
+</div>
+
+<script>
+document.getElementById("newsInput").addEventListener("input", function() {
+  document.getElementById("charCount").textContent = this.value.length;
+});
+
+const input = document.getElementById("newsInput");
+
+function showResult(html, type) {
+  const div = document.getElementById("result");
+  div.style.display = "block";
+  div.innerHTML = `<div class="result-panel ${type}">${html}</div>`;
+}
+
+function showLoading(label) {
+  const div = document.getElementById("result");
+  div.style.display = "block";
+  div.innerHTML = `
+    <div class="result-panel">
+      <div class="loading-state-inline">
+        <div class="loading-ring"></div>
+        <span>${label}</span>
+      </div>
+    </div>`;
+}
+
+async function checkNews() {
+  if (!input.value.trim()) return;
+  showLoading("Analysing credibility…");
+  try {
+    const res = await fetch("/api/ai-check", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: input.value, description: input.value, source: "User" })
+    });
+    const data = await res.json();
+    const isReal = data.verdict?.toUpperCase().includes("REAL");
+    const typeClass = isReal ? "real" : "fake";
+    const icon = isReal ? "✅" : "❌";
+    showResult(`
+      <div class="result-header">
+        <div class="result-icon">${icon}</div>
+        <div>
+          <div class="result-title">AI Verdict</div>
+          <div class="result-verdict">${data.verdict}</div>
+        </div>
+      </div>
+      <div class="result-body">${data.reason}</div>
+    `, typeClass);
+  } catch {
+    showResult(`<div class="result-body">❌ AI check failed. Please try again.</div>`, "");
+  }
+}
+
+async function summarizeNews() {
+  if (!input.value.trim()) return;
+  showLoading("Generating summary…");
+  try {
+    const res = await fetch("/api/summarize", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: input.value, description: input.value })
+    });
+    const data = await res.json();
+    showResult(`
+      <div class="result-header">
+        <div class="result-icon">📝</div>
+        <div>
+          <div class="result-title">Summary</div>
+          <div class="result-verdict">Key Points</div>
+        </div>
+      </div>
+      <div class="result-body">${data.summary}</div>
+    `, "summary-panel");
+  } catch {
+    showResult(`<div class="result-body">Error generating summary.</div>`, "");
+  }
+}
+
+async function explainNews() {
+  if (!input.value.trim()) return;
+  showLoading("Explaining the story…");
+  try {
+    const res = await fetch("/api/ai-chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: "Explain this news in simple terms", title: input.value, description: input.value, source: "User" })
+    });
+    const data = await res.json();
+    showResult(`
+      <div class="result-header">
+        <div class="result-icon">💡</div>
+        <div>
+          <div class="result-title">Explanation</div>
+          <div class="result-verdict">Plain English</div>
+        </div>
+      </div>
+      <div class="result-body">${data.reply}</div>
+    `, "explain-panel");
+  } catch {
+    showResult(`<div class="result-body">Error generating explanation.</div>`, "");
+  }
+}
+</script>
+
+</body>
+</html>

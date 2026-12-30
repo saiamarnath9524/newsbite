@@ -1,0 +1,27 @@
+{
+  "name": "newsbites",
+  "version": "1.0.0",
+  "description": "AI-powered news credibility checker",
+  "main": "src/jw.js",
+  "scripts": {
+    "start": "node src/jw.js",
+    "dev": "node --watch src/jw.js",
+    "lint": "eslint src/ public/script.js",
+    "test": "echo \"No tests specified\" && exit 0"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
+    "groq-sdk": "^1.1.1",
+    "hbs": "^4.2.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.1.4",
+    "node-fetch": "^3.3.2",
+    "openai": "^6.32.0"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.0"
+  }
+}

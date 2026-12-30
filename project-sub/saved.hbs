@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NewsBites — Saved</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg:      #050810;
+      --surface: rgba(255,255,255,0.04);
+      --border:  rgba(255,255,255,0.08);
+      --red:     #ef4444;
+      --green:   #10b981;
+      --text:    #f1f5f9;
+      --text-2:  #94a3b8;
+      --text-3:  #475569;
+      --radius:  14px;
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .navbar {
+      height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px;
+      background: rgba(5,8,16,0.8);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px; font-weight: 700; color: var(--text);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .logo-dot { width:8px; height:8px; border-radius:50%; background:var(--red); animation: pulse-dot 2s ease-in-out infinite; }
+    @keyframes pulse-dot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.7)} }
+
+    .nav-links { display:flex; align-items:center; gap:4px; }
+    .nav-links a {
+      font-size:13px; font-weight:500; color:var(--text-2);
+      text-decoration:none; padding:7px 14px; border-radius:8px;
+      transition:color 0.2s, background 0.2s;
+    }
+    .nav-links a:hover { color:var(--text); background:var(--surface); }
+    .nav-links a.active { background:rgba(239,68,68,0.15); color:#fca5a5; border:1px solid rgba(239,68,68,0.2); }
+    .nav-links a.logout { color:var(--text-3); font-size:12px; }
+
+    /* PAGE HEADER */
+    .page-head {
+      padding: 44px 40px 20px;
+      display: flex; align-items: flex-end; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .page-head-left {}
+
+    .page-eyebrow {
+      font-size: 11px; font-weight: 600;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--text-3); margin-bottom: 8px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .page-eyebrow::before { content:''; width:20px; height:1px; background:var(--text-3); }
+
+    .page-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 42px; font-weight: 700;
+      letter-spacing: -1.5px; color: var(--text);
+    }
+
+    .page-sub { font-size: 14px; color: var(--text-2); margin-top: 6px; }
+
+    .count-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(245,158,11,0.1);
+      border: 1px solid rgba(245,158,11,0.2);
+      border-radius: 99px; padding: 6px 14px;
+      font-size: 13px; color: #fbbf24; font-weight: 500;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+      padding: 28px 40px 60px;
+    }
+
+    .s-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      transition: transform 0.3s cubic-bezier(0.16,1,0.3,1), box-shadow 0.3s, border-color 0.3s;
+      animation: cardIn 0.4s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    @keyframes cardIn {
+      from { opacity:0; transform:translateY(16px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    .s-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.45), 0 0 0 1px rgba(245,158,11,0.12);
+      border-color: rgba(245,158,11,0.15);
+    }
+
+    .s-card-img { position: relative; overflow: hidden; }
+    .s-card-img img {
+      width: 100%; height: 185px; object-fit: cover; display: block;
+      transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+    }
+    .s-card:hover .s-card-img img { transform: scale(1.04); }
+    .s-card-img::after {
+      content: ''; position: absolute; bottom:0; left:0; right:0;
+      height:50px;
+      background: linear-gradient(transparent, rgba(5,8,16,0.7));
+    }
+
+    .s-card-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
+
+    .s-card-source {
+      font-size: 11px; font-weight: 600;
+      letter-spacing: 1px; text-transform: uppercase;
+      color: var(--red); margin-bottom: 8px;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .s-card-source::before { content:''; width:4px; height:4px; border-radius:50%; background:var(--red); }
+
+    .s-card-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px; font-weight: 700; line-height: 1.35;
+      color: var(--text); margin-bottom: 8px;
+    }
+
+    .s-card-desc {
+      font-size: 13px; color: var(--text-2); line-height: 1.6; flex: 1;
+      display: -webkit-box; -webkit-line-clamp:3; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .s-card-footer {
+      display: flex; gap: 8px; margin-top: 14px;
+    }
+
+    .btn-read {
+      flex: 1; padding: 9px 12px;
+      background: rgba(16,185,129,0.1);
+      border: 1px solid rgba(16,185,129,0.2);
+      border-radius: 8px;
+      color: #34d399; font-family: 'Outfit', sans-serif;
+      font-size: 12px; font-weight: 500;
+      text-decoration: none; text-align: center;
+      transition: background 0.2s, transform 0.15s;
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .btn-read:hover { background: rgba(16,185,129,0.18); transform: translateY(-1px); }
+
+    .btn-remove {
+      flex: 1; padding: 9px 12px;
+      background: rgba(239,68,68,0.08);
+      border: 1px solid rgba(239,68,68,0.15);
+      border-radius: 8px;
+      color: #fca5a5; font-family: 'Outfit', sans-serif;
+      font-size: 12px; font-weight: 500; cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .btn-remove:hover { background: rgba(239,68,68,0.15); transform: translateY(-1px); }
+
+    .s-card.removing {
+      animation: cardOut 0.35s cubic-bezier(0.4,0,1,1) forwards;
+    }
+    @keyframes cardOut {
+      to { opacity:0; transform: scale(0.95) translateY(-8px); }
+    }
+
+    .empty-state {
+      grid-column: 1/-1;
+      text-align: center; padding: 100px 20px;
+    }
+    .empty-icon {
+      width: 72px; height: 72px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; margin: 0 auto 20px;
+    }
+    .empty-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px; font-weight: 700; color: var(--text);
+      margin-bottom: 8px;
+    }
+    .empty-sub { font-size: 14px; color: var(--text-2); margin-bottom: 24px; }
+    .empty-cta {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--red); color: white;
+      padding: 10px 22px; border-radius: 8px;
+      text-decoration: none; font-size: 14px; font-weight: 500;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .empty-cta:hover { background: #dc2626; transform: translateY(-1px); }
+
+    @media (max-width: 768px) {
+      .navbar { padding: 0 20px; }
+      .page-head { padding: 28px 20px 16px; flex-direction: column; align-items: flex-start; gap: 12px; }
+      .grid { padding: 20px 16px 40px; }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="logo">
+    <span class="logo-dot"></span>
+    NewsBites
+  </div>
+  <div class="nav-links">
+    <a href="/news">Feed</a>
+    <a href="/saved" class="active">Saved</a>
+    <a href="/credibility">AI Checker</a>
+    <a href="/logout" class="logout">Sign out</a>
+  </div>
+</nav>
+
+<!-- PAGE HEADER -->
+<div class="page-head">
+  <div class="page-head-left">
+    <div class="page-eyebrow">Reading list</div>
+    <div class="page-title">Saved Articles</div>
+    <p class="page-sub">Welcome back, <strong>{{username}}</strong></p>
+  </div>
+  {{#if favorites.length}}
+  <div class="count-badge">
+    ⭐ {{favorites.length}} saved
+  </div>
+  {{/if}}
+</div>
+
+<!-- CONTENT -->
+<div class="grid">
+  {{#if favorites.length}}
+
+    {{#each favorites}}
+    <div class="s-card" id="card-{{@index}}" style="animation-delay:{{@index}}00ms">
+      <div class="s-card-img">
+        <img src="{{this.image}}" alt="{{this.title}}" onerror="this.src='/img1.webp'" loading="lazy">
+      </div>
+      <div class="s-card-body">
+        <div class="s-card-source">{{this.source}}</div>
+        <div class="s-card-title">{{this.title}}</div>
+        <p class="s-card-desc">{{this.description}}</p>
+        <div class="s-card-footer">
+          <a href="{{this.url}}" target="_blank" class="btn-read">↗ Read Article</a>
+          <button class="btn-remove" onclick="removeFavorite('{{this.url}}', '{{@index}}')">✕ Remove</button>
+        </div>
+      </div>
+    </div>
+    {{/each}}
+
+  {{else}}
+
+    <div class="empty-state">
+      <div class="empty-icon">📚</div>
+      <div class="empty-title">Nothing saved yet</div>
+      <p class="empty-sub">Articles you save will appear here for easy access</p>
+      <a href="/news" class="empty-cta">Browse the feed →</a>
+    </div>
+
+  {{/if}}
+</div>
+
+<script>
+async function removeFavorite(url, index) {
+  const card = document.getElementById("card-" + index);
+  if (card) card.classList.add("removing");
+
+  try {
+    await fetch("/favorites/remove", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url })
+    });
+    setTimeout(() => location.reload(), 350);
+  } catch (err) {
+    console.error(err);
+    location.reload();
+  }
+}
+</script>
+
+</body>
+</html>

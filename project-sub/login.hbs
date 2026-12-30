@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NewsBites — Sign In</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:      #050810;
+      --surface: rgba(255,255,255,0.04);
+      --border:  rgba(255,255,255,0.08);
+      --red:     #ef4444;
+      --text:    #f1f5f9;
+      --text-2:  #94a3b8;
+      --text-3:  #475569;
+      --paper:   #f5f0e8;
+      --ink:     #0d0a08;
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .left-panel {
+      flex: 1;
+      background: var(--paper);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 52px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lp-orb {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .lp-orb-1 {
+      width: 500px; height: 500px;
+      border: 80px solid rgba(200,57,43,0.07);
+      top: -160px; left: -160px;
+    }
+    .lp-orb-2 {
+      width: 350px; height: 350px;
+      border: 50px solid rgba(180,100,20,0.08);
+      bottom: -100px; right: -80px;
+    }
+    .lp-orb-3 {
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(200,57,43,0.06), transparent);
+      top: 40%; left: 30%;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+    }
+    .brand-mark {
+      width: 42px; height: 42px;
+      background: #c8392b;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 4px 16px rgba(200,57,43,0.3);
+    }
+    .brand-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.5px;
+    }
+
+    .lp-center { position: relative; z-index: 1; }
+
+    .lp-headline {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 58px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.0;
+      letter-spacing: -2.5px;
+      margin-bottom: 20px;
+    }
+    .lp-headline em {
+      font-style: italic;
+      color: #c8392b;
+    }
+
+    .lp-sub {
+      font-size: 15px;
+      color: #6b6560;
+      line-height: 1.7;
+      max-width: 340px;
+    }
+
+    .lp-stats {
+      display: flex;
+      gap: 32px;
+      margin-top: 40px;
+    }
+    .lp-stat-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .lp-stat-label {
+      font-size: 12px;
+      color: #9a948e;
+      margin-top: 2px;
+    }
+
+    .lp-footer { font-size: 12px; color: #b8b2aa; position: relative; z-index: 1; }
+
+   
+    .right-panel {
+      width: 460px;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 52px 44px;
+      position: relative;
+    }
+
+    .right-panel::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 1px;
+      height: 100%;
+      background: linear-gradient(to bottom, transparent, rgba(239,68,68,0.15) 50%, transparent);
+    }
+
+    .form-wrapper {
+      width: 100%;
+      animation: fadeUp 0.6s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity:0; transform: translateY(20px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+
+    .form-eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .form-eyebrow::before {
+      content: '';
+      width: 20px; height: 1px;
+      background: var(--text-3);
+    }
+
+    .form-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 38px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -1px;
+      margin-bottom: 6px;
+    }
+    .form-sub {
+      font-size: 14px;
+      color: var(--text-2);
+      margin-bottom: 36px;
+    }
+
+    .field { margin-bottom: 20px; }
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 8px;
+      transition: color 0.2s;
+    }
+    .field:focus-within label { color: var(--text-2); }
+
+    .field input {
+      width: 100%;
+      padding: 13px 16px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+    }
+    .field input::placeholder { color: var(--text-3); }
+    .field input:focus {
+      border-color: rgba(239,68,68,0.5);
+      background: rgba(255,255,255,0.06);
+      box-shadow: 0 0 0 3px rgba(239,68,68,0.08);
+    }
+
+    .pass-wrap { position: relative; }
+    .pass-wrap input { padding-right: 46px; }
+    .toggle-pass {
+      position: absolute;
+      right: 14px; top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      font-size: 15px;
+      color: var(--text-3);
+      transition: color 0.2s;
+      user-select: none;
+    }
+    .toggle-pass:hover { color: var(--text-2); }
+
+    .submit-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--red);
+      color: white;
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 2px 12px rgba(239,68,68,0.3);
+    }
+    .submit-btn:hover {
+      background: #dc2626;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(239,68,68,0.4);
+    }
+    .submit-btn:active { transform: scale(0.99); }
+
+    .divider {
+      display: flex; align-items: center;
+      gap: 12px; margin: 24px 0;
+      color: var(--text-3); font-size: 12px;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1;
+      height: 1px; background: rgba(255,255,255,0.06);
+    }
+
+    .switch-link {
+      text-align: center;
+      font-size: 13px; color: var(--text-2);
+    }
+    .switch-link a {
+      color: #fbbf24; text-decoration: none; font-weight: 500;
+    }
+    .switch-link a:hover { text-decoration: underline; }
+
+    @media (max-width: 768px) {
+      .left-panel { display: none; }
+      .right-panel { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="left-panel">
+  <div class="lp-orb lp-orb-1"></div>
+  <div class="lp-orb lp-orb-2"></div>
+  <div class="lp-orb lp-orb-3"></div>
+
+  <div class="brand">
+    <div class="brand-mark">📰</div>
+    <div class="brand-name">NewsBites</div>
+  </div>
+
+  <div class="lp-center">
+    <div class="lp-headline">Truth<br>in every<br><em>headline.</em></div>
+    <p class="lp-sub">AI-powered credibility scores on the news that matters most. Stay informed — and stay sharp.</p>
+    <div class="lp-stats">
+      <div>
+        <div class="lp-stat-num">10k+</div>
+        <div class="lp-stat-label">Articles daily</div>
+      </div>
+      <div>
+        <div class="lp-stat-num">AI</div>
+        <div class="lp-stat-label">Fact-checking</div>
+      </div>
+      <div>
+        <div class="lp-stat-num">Free</div>
+        <div class="lp-stat-label">Always</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lp-footer">© 2025 NewsBites. All rights reserved.</div>
+</div>
+
+<div class="right-panel">
+  <div class="form-wrapper">
+    <div class="form-eyebrow">Welcome back</div>
+    <div class="form-title">Sign in</div>
+    <div class="form-sub">Access your personalised news feed</div>
+
+    <form action="/login" method="post">
+      <div class="field">
+        <label>Username</label>
+        <input type="text" name="username" placeholder="Enter your username" required autocomplete="username">
+      </div>
+
+      <div class="field">
+        <label>Password</label>
+        <div class="pass-wrap">
+          <input type="password" id="pass" name="password" placeholder="Enter your password" required autocomplete="current-password">
+          <span class="toggle-pass" onclick="togglePassword()" title="Show/hide password">👁</span>
+        </div>
+      </div>
+
+      <button type="submit" class="submit-btn">Continue →</button>
+    </form>
+
+    <div class="divider">or</div>
+
+    <div class="switch-link">
+      New to NewsBites? <a href="/signup">Create a free account</a>
+    </div>
+  </div>
+</div>
+
+<script>
+function togglePassword() {
+  const p = document.getElementById("pass");
+  p.type = p.type === "password" ? "text" : "password";
+}
+</script>
+</body>
+</html>

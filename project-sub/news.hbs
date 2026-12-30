@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NewsBites — Your Feed</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css" />
+
+<style>
+
+.search-box { margin-top: 0; }
+.search-box input { background: transparent; border: none; outline: none; }
+
+.loading-state {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 100px 20px; color: #94a3b8;
+  font-size: 14px; gap: 12px; width: 100%;
+  grid-column: 1/-1;
+}
+
+
+.card-footer {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+}
+
+.user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 99px;
+  padding: 4px 12px 4px 6px;
+  font-size: 12px;
+  color: #94a3b8;
+}
+.user-chip-dot {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ef4444, #f59e0b);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  color: white;
+  font-weight: 700;
+}
+</style>
+</head>
+
+<body>
+
+
+<nav class="navbar">
+  <div class="logo">
+    <span class="logo-dot"></span>
+    NewsBites
+  </div>
+  <div class="nav-links">
+    <a href="/news" class="active">Feed</a>
+    <a href="/saved">Saved</a>
+    <a href="/credibility">AI Checker</a>
+    <div class="user-chip">
+      <div class="user-chip-dot">{{username.[0]}}</div>
+      {{username}}
+    </div>
+    <a href="/logout" class="logout">Sign out</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-badge">
+    <span>●</span> Live news feed
+  </div>
+  <h1>Your Daily Briefing</h1>
+  <p>AI-curated news with instant credibility checks</p>
+
+  <div class="search-wrap">
+    <input id="search-box" placeholder="Search any topic, event, or keyword…" />
+    <button id="search">Search</button>
+  </div>
+</section>
+
+
+<div class="categories">
+  <button onclick="onNavItemClick('India')">🇮🇳 India</button>
+  <button onclick="onNavItemClick('Technology')">💻 Technology</button>
+  <button onclick="onNavItemClick('Sports')">⚽ Sports</button>
+  <button onclick="onNavItemClick('Business')">📈 Business</button>
+  <button onclick="onNavItemClick('Science')">🔬 Science</button>
+  <button onclick="onNavItemClick('Entertainment')">🎬 Entertainment</button>
+</div>
+
+<div id="card-container" class="card-container"></div>
+
+<template id="template-news-card">
+  <div class="card">
+    <div class="card-img-wrap">
+      <img id="news-img" alt="news thumbnail" loading="lazy">
+    </div>
+    <div class="card-content">
+      <div class="card-source" id="news-source"></div>
+      <h3 id="news-title"></h3>
+      <p id="news-desc"></p>
+      <div class="card-footer">
+        <button class="fav-btn">⭐ Save</button>
+        <button class="ai-check-btn">🤖 AI Check</button>
+        <button class="summary-btn">📝 Summary</button>
+        <button class="chat-btn">💬 Chat</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+
+<div id="aiModal" class="modal">
+  <div class="modal-content chat-modal">
+    <div class="chat-header">
+      <div class="chat-header-info">
+        <div class="chat-avatar">🤖</div>
+        <div>
+          <div class="chat-title">AI Assistant</div>
+          <div class="chat-subtitle">Ask anything about this article</div>
+        </div>
+      </div>
+      <button class="close-modal" onclick="closeModal()">✕</button>
+    </div>
+
+    <div id="chatBox" class="chat-box"></div>
+
+    <div class="chat-input">
+      <input id="userInput" placeholder="Ask something about this news…" />
+      <button onclick="sendMessage()">➤</button>
+    </div>
+  </div>
+</div>
+
+
+<div id="resultModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <span class="modal-title">AI Verdict</span>
+      <button class="close-modal" onclick="closeResult()">✕</button>
+    </div>
+    <div class="modal-body">
+      <h3 id="resultTitle" style="margin-bottom:10px; font-family:'Cormorant Garamond',serif; font-size:24px;"></h3>
+      <p id="resultText" style="font-size:14px; color:#94a3b8; line-height:1.65;"></p>
+    </div>
+  </div>
+</div>
+
+
+<a href="/credibility" class="fab-ai" title="AI News Checker">🧠</a>
+
+<script>
+function closeModal() {
+  document.getElementById("aiModal").classList.remove("open");
+}
+</script>
+
+<script src="/script.js"></script>
+
+</body>
+</html>
