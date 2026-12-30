@@ -156,7 +156,7 @@ Source: ${source}
 `;
 
     const completion = await groq.chat.completions.create({
-      model: 'llama-3.1-8b-instant',
+      model: 'openai/gpt-oss-20b',
       messages: [
         { role: 'user', content: prompt }
       ],
@@ -179,6 +179,7 @@ Source: ${source}
     res.json(parsed);
 
   } catch (err) {
+    console.error('Groq ai-check error:', err.message);
     res.status(500).json({
       verdict: 'ERROR',
       reason: 'Groq API failed'
@@ -198,7 +199,7 @@ Description: ${description}
 `;
 
     const completion = await groq.chat.completions.create({
-      model: 'llama-3.1-8b-instant',
+      model: 'openai/gpt-oss-20b',
       messages: [{ role: 'user', content: prompt }]
     });
 
@@ -206,7 +207,8 @@ Description: ${description}
       summary: completion.choices[0].message.content
     });
 
-  } catch {
+  } catch (err) {
+    console.error('Groq summarize error:', err.message);
     res.json({ summary: 'Error generating summary' });
   }
 });
@@ -228,7 +230,7 @@ Answer clearly.
 `;
 
     const completion = await groq.chat.completions.create({
-      model: 'llama-3.1-8b-instant',
+      model: 'openai/gpt-oss-20b',
       messages: [{ role: 'user', content: prompt }]
     });
 
@@ -236,7 +238,8 @@ Answer clearly.
       reply: completion.choices[0].message.content
     });
 
-  } catch {
+  } catch (err) {
+    console.error('Groq ai-chat error:', err.message);
     res.json({ reply: 'AI error' });
   }
 });
